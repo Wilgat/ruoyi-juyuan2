@@ -279,41 +279,50 @@ setup_maven() {
 }
 
 # ────────────────────────────────────────────────
-# Clone juyuan project 
+# Clone or Update Juyuan project 
 # ────────────────────────────────────────────────
-# 4. Clone Juyuan project
 clone_juyuan() {
-    step_message "Setting up Juyuan"
-    echo "→ Cloning Juyuan project..."
+    step_message "Setting up Juyuan Project"
+
     if [ -d "$PROJECT_DIR" ]; then
-        echo "   Removing previous project folder..."
-        rm -rf "$PROJECT_DIR"
+        echo "→ Project already exists at $PROJECT_DIR"
+        echo "   Skipping git clone (folder already present)"
+        
+        # Optional: You can add a pull here if you want to update the code
+        # cd "$PROJECT_DIR" && git pull --depth 1 origin main && echo "   → Code updated via git pull"
+        
+        cd "$PROJECT_DIR" || { die "Cannot cd into $PROJECT_DIR"; }
+    else
+        echo "→ Cloning Juyuan project for the first time..."
+        git clone --depth 1 "$JUYUAN_GIT_REPO" "$PROJECT_DIR" || { die "Git clone failed"; }
+        cd "$PROJECT_DIR" || { die "Cannot cd into $PROJECT_DIR"; }
     fi
 
-    git clone --depth 1 "$JUYUAN_GIT_REPO" "$PROJECT_DIR" || { die "Git clone failed"; }
+    # ───── Always run these updates (even if project already exists) ─────
 
-    cd "$PROJECT_DIR" || { die "Cannot cd into $PROJECT_DIR";  }
+    echo "→ Ensuring Java version is set to ${JAVA_MAIN_VER}..."
+    if [ -f "pom.xml" ]; then
+        sed -i "s|<java.version>.*</java.version>|<java.version>${JAVA_MAIN_VER}</java.version>|g" pom.xml || \
+            warn "Failed to update Java version in pom.xml"
+    else
+        warn "pom.xml not found — Java version update skipped"
+    fi
 
-    # Update Java version in POM
-    echo "→ Setting Java version to ${JAVA_MAIN_VER}..."
-    sed -i 's|<java.version>.*</java.version>|<java.version>${JAVA_MAIN_VER}</java.version>|g' pom.xml || {
-        die "Failed to update Java version in pom.xml"
-    }
-
-    # Update server port in application.yml to use our chosen $PORT (avoid privileged port 80)
-    CONFIG_FILE="clone_juyuan-admin/src/main/resources/application.yml"
+    # Update server port in application.yml
+    CONFIG_FILE="juyuan-admin/src/main/resources/application.yml"
     if [ -f "$CONFIG_FILE" ]; then
         if grep -q "port: 80" "$CONFIG_FILE"; then
-            echo "→ Updating server port from 80 to $PORT in $CONFIG_FILE"
-            sed -i "s/port: 80/port: $PORT/g" "$CONFIG_FILE" || {
-                warn "Failed to update port in $CONFIG_FILE — you may need to edit it manually"
-            }
+            echo "→ Updating server port from 80 to $PORT..."
+            sed -i "s/port: 80/port: $PORT/g" "$CONFIG_FILE" || \
+                warn "Failed to update port in application.yml"
         else
-            echo "→ No 'port: 80' found in $CONFIG_FILE — assuming custom port already set"
+            echo "→ Server port already customized (not 80)"
         fi
     else
         warn "application.yml not found at $CONFIG_FILE — port update skipped"
     fi
+
+    info "Juyuan project is ready at: $PROJECT_DIR"
 }
 
 # ────────────────────────────────────────────────
