@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ────────────────────────────────────────────────
-#  ruoyi-juyuan2 – version 1.0.0
+#  ruoyi-juyuan2 – version 1.0.1
 #  One-command installer + launcher for Juyuan admin framework
 #    • Installs itself if not present
 #    • Installs SDKMAN! → Java 21 (Temurin) → Maven 3.9.13
@@ -11,7 +11,7 @@
 # ────────────────────────────────────────────────
 
 APP_NAME=ruoyi-juyuan2
-VERSION="1.0.0"
+VERSION="1.0.1"
 
 REPO_USER=Wilgat
 REPO_NAME=juyuan2
