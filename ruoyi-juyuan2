@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ────────────────────────────────────────────────
-#  ruoyi-juyuan2 – version 1.0.3
+#  ruoyi-juyuan2 – version 1.0.4
 #  One-command installer + launcher for Juyuan admin framework
 #    • Installs itself if not present
 #    • Installs SDKMAN! → Java 21 (Temurin) → Maven 3.9.13
@@ -11,7 +11,7 @@
 # ────────────────────────────────────────────────
 
 APP_NAME=ruoyi-juyuan2
-VERSION="1.0.3"
+VERSION="1.0.4"
 
 REPO_USER=Wilgat
 REPO_NAME=ruoyi-juyuan2
@@ -31,8 +31,8 @@ PORT=8080
 BIND_IP=0.0.0.0
 JUYUAN_GIT_REPO="https://github.com/Wilgat/juyuan2.git"
 
-DB_NAME="juyuan"
-DB_USER="juyuan"
+DB_NAME="iotlighting"
+DB_USER="iotlighting"
 
 # Default Command
 COMMAND="setup"
